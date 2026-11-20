@@ -5,19 +5,20 @@ antlr4 -Dlanguage=Python3 -visitor -no-listener -o generated ProjectGrammar.g4
 
 grammar ProjectGrammar;
 
-// Entry point
+//Entry point and general structure
 program:
     NEWLINE* (statement NEWLINE+)* statement? NEWLINE* EOF;
 
-// Statements
+//Types of statements
 statement:
-    assignment;
+    assignment
+    | conditionalStatement;
 
-// Assignment operations
+//Assignment operation structure
 assignment:
     IDENTIFIER assignmentOperator expression;
 
-// Assignment operators
+//Assignment operators
 assignmentOperator:
     ASSIGN
     | ADD_ASSIGN
@@ -25,9 +26,34 @@ assignmentOperator:
     | MULTIPLY_ASSIGN
     | DIVIDE_ASSIGN;
 
-// Expressions
+//Conditional statement structure
+conditionalStatement:
+    IF expression COLON codeBlock?
+    (ELIF expression COLON codeBlock?)*
+    (ELSE COLON codeBlock?)?;
+
+codeBlock:
+    NEWLINE statement (NEWLINE statement)* NEWLINE
+    | statement;
+
+//Expressions (or* -> and* -> not* -> comparison* -> addition/subtraction* -> multiplication/division* -> "()"*)
 expression:
-    additiveExpression;
+    orExpression;
+
+orExpression:
+    andExpression (OR andExpression)*;
+
+andExpression:
+    notExpression (AND notExpression)*;
+
+notExpression:
+    NOT notExpression
+    | comparisonExpression;
+
+comparisonExpression:
+    additiveExpression ((
+        LESS_THAN | LESS_THAN_OR_EQUAL | GREATER_THAN | GREATER_THAN_OR_EQUAL | EQUAL | NOT_EQUAL
+        ) additiveExpression)*;
 
 additiveExpression:
     multiplicativeExpression ((ADD | SUBTRACT) multiplicativeExpression)*;
@@ -40,17 +66,65 @@ primaryExpression:
     | STRING
     | IDENTIFIER
     | BOOL
+    | negative
     | array
     | '(' expression ')';
+
+negative:
+    SUBTRACT NUMBER
+    | SUBTRACT '(' expression ')'
+    | SUBTRACT IDENTIFIER;
 
 array:
     '[' (expression (',' expression)*)? ']';
 
-// Lexer rules
+//Conditional keywords
 BOOL:
     'True'
     | 'False';
 
+IF:
+    'if';
+
+ELIF:
+    'elif';
+
+ELSE:
+    'else';
+
+//Logical operators
+AND:
+    'and';
+
+OR:
+    'or';
+
+NOT:
+    'not';
+
+//Comparison operators
+LESS_THAN:
+    '<';
+
+LESS_THAN_OR_EQUAL:
+    '<=';
+
+GREATER_THAN:
+    '>';
+
+GREATER_THAN_OR_EQUAL:
+    '>=';
+
+EQUAL:
+    '==';
+
+NOT_EQUAL:
+    '!=';
+
+COLON:
+    ':';
+
+//Primary lexer tokens
 IDENTIFIER:
     [a-zA-Z_] [a-zA-Z_0-9]*;
 
@@ -67,7 +141,7 @@ WHITESPACE:
 NEWLINE:
     '\r'? '\n';
 
-// Arithmetic operators
+//Arithmetic operators
 ADD:
     '+';
 
@@ -83,7 +157,7 @@ DIVIDE:
 MODULUS:
     '%';
 
-// Assignment operators
+//Assignment operators
 ASSIGN:
     '=';
 

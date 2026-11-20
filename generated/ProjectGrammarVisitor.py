@@ -3,7 +3,7 @@ from antlr4 import *
 if "." in __name__:
     from .ProjectGrammarParser import ProjectGrammarParser
 else:
-    from generated.ProjectGrammarParser import ProjectGrammarParser
+    from ProjectGrammarParser import ProjectGrammarParser
 
 # This class defines a complete generic visitor for a parse tree produced by ProjectGrammarParser.
 
@@ -29,8 +29,38 @@ class ProjectGrammarVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by ProjectGrammarParser#conditionalStatement.
+    def visitConditionalStatement(self, ctx:ProjectGrammarParser.ConditionalStatementContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#codeBlock.
+    def visitCodeBlock(self, ctx:ProjectGrammarParser.CodeBlockContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by ProjectGrammarParser#expression.
     def visitExpression(self, ctx:ProjectGrammarParser.ExpressionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#orExpression.
+    def visitOrExpression(self, ctx:ProjectGrammarParser.OrExpressionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#andExpression.
+    def visitAndExpression(self, ctx:ProjectGrammarParser.AndExpressionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#notExpression.
+    def visitNotExpression(self, ctx:ProjectGrammarParser.NotExpressionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#comparisonExpression.
+    def visitComparisonExpression(self, ctx:ProjectGrammarParser.ComparisonExpressionContext):
         return self.visitChildren(ctx)
 
 
@@ -46,6 +76,11 @@ class ProjectGrammarVisitor(ParseTreeVisitor):
 
     # Visit a parse tree produced by ProjectGrammarParser#primaryExpression.
     def visitPrimaryExpression(self, ctx:ProjectGrammarParser.PrimaryExpressionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#negative.
+    def visitNegative(self, ctx:ProjectGrammarParser.NegativeContext):
         return self.visitChildren(ctx)
 
 

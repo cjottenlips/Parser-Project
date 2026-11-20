@@ -1,16 +1,17 @@
-# Python Parser Deliverable 1
+# Python Parser Deliverable 2
 
-Deliverable 1 implements basic arithmetic and assignment operators
+Deliverable 2 implements conditional statements and if/else/elif blocks
+Deliverable 1 implemented arithmetic and assignment operators
 
 ## How to run:
-`python main.py project_deliverable_1.py`
+`python main.py project_deliverable_2.py`
 
-This prints the parsing tree of project_deliverable_1 in plain text to the terminal.
+This prints the parsing tree of project_deliverable_2 in plain text to the terminal.
 
 If you wish to view the tree in a more human readable way, visit http://lab.antlr.org/ \
 Delete all contents of the lexer tab \
 Copy paste the contents of ProjectGrammar.g4 into the parser tab \
-Copy paste the contents of project_deliverable_1.py into the input tab \
+Copy paste the contents of project_deliverable_2.py into the input tab \
 Click run and view the tree 
 
 If grammar needs to be regenerated, run: \
