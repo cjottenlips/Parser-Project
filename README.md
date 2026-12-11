@@ -1,7 +1,7 @@
 # Python Parser Deliverable 3
 
-Deliverable 3 implements looping, comments, and nested structures
-Deliverable 2 implements conditional statements and if/else/elif blocks
+Deliverable 3 implements looping, comments, and nested structures \
+Deliverable 2 implements conditional statements and if/else/elif blocks \
 Deliverable 1 implemented arithmetic and assignment operators
 
 ## How to run:
@@ -20,11 +20,11 @@ If grammar needs to be regenerated, run: \
 
 ### Additional notes on running:
 If you'd like, you can run the following command to check the token number \
-of all generated tokens: \
+of all generated tokens:
 
 `python debug.py`
 
 Additionally, if you wish to view earlier versions of the grammar, you can \
-visit the prior_deliverables folder, or visit the GitHub repo for this project: \
+visit the prior_deliverables folder, or visit the GitHub repo for this project:
 
 [GitHub Repo](https://github.com/cjottenlips/Parser-Project)
