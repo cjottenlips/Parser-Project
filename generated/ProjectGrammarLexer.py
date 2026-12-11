@@ -195,39 +195,35 @@ class ProjectGrammarLexer(Lexer):
     INDENT = 40
     DEDENT = 41
 
-    # Initialize the indentation stack.
+    # Initialize, push, pop, and get methods for indentation stack
     def initializeIndentationStack(self):
         if not hasattr(self, "indentation_stack"):
             self.indentation_stack = [0]
 
-    # Add a new indentation level.
     def pushIndentation(self, indentation):
         self.initializeIndentationStack()
         self.indentation_stack.append(indentation)
 
-    # Remove the most recent indentation level.
     def popIndentation(self):
         self.initializeIndentationStack()
-
         if len(self.indentation_stack) > 1:
             return self.indentation_stack.pop()
 
-    # Get the current indentation level.
     def getCurrentIndentation(self):
         self.initializeIndentationStack()
         return self.indentation_stack[-1]
 
-    # Initialize the pending token queue.
+    # Initialize the pending token queue
     def initializeTokenQueue(self):
         if not hasattr(self, "pending_tokens"):
             self.pending_tokens = []
 
-    # Add a token to the pending queue.
+    # Add a token to the pending queue
     def queueToken(self, token):
         self.initializeTokenQueue()
         self.pending_tokens.append(token)
 
-    # Create a synthetic INDENT or DEDENT token.
+    # Create an INDENT or DEDENT token
     def createIndentationToken(self, token_type):
         token = CommonToken(
             self._tokenFactorySourcePair,
@@ -236,21 +232,18 @@ class ProjectGrammarLexer(Lexer):
             self._input.index,
             self._input.index - 1
         )
-
         token.line = self.line
         token.column = 0
-
         return token
 
-    # Process indentation following a newline.
+    # Process indentation following a newline
+    # Must be either \t or 4 spaces, inconsistent indentation counts as an error
     def handleNewline(self):
         self.initializeIndentationStack()
         self.initializeTokenQueue()
 
-        # Get the text matched by the NEWLINE rule.
+        # Separate the actual newline from following whitespace
         newline_text = self.text
-
-        # Separate the actual newline from following whitespace.
         if newline_text.startswith("\r\n"):
             newline = "\r\n"
             indentation_text = newline_text[2:]
@@ -258,58 +251,47 @@ class ProjectGrammarLexer(Lexer):
             newline = "\n"
             indentation_text = newline_text[1:]
 
-        # Preserve the newline token without its indentation.
+        # Preserve the newline token without its indentation, and ignore 
+        # blank lines, comment-only lines, and EOF
         self.text = newline
-
-        # Ignore blank lines, comment-only lines, and EOF.
         next_character = self._input.LA(1)
-
         if next_character in (ord("\n"), ord("\r"), ord("#"), Token.EOF):
             return
-
-        # Ignore indentation before triple-quoted comments.
-        if next_character == 39:
+        # 39 relates to single tick character for multi line comments
+        if next_character == 39: 
             if (self._input.LA(2) == 39 and self._input.LA(3) == 39):
                 return
 
-        # Calculate indentation.
-        # Tabs advance to the next multiple of 8.
+        # Calculate indentation, where tabs advance to the next multiple of 8
         indentation = 0
-
         for character in indentation_text:
             if character == "\t":
                 indentation = ((indentation // 8) + 1) * 8
             else:
                 indentation += 1
-
-        # Compare against the current indentation level.
         current_indentation = self.getCurrentIndentation()
 
-        # Indentation increased: push and generate INDENT.
+        # Indentation increased: push and generate INDENT
         if indentation > current_indentation:
             self.pushIndentation(indentation)
-
             self.queueToken(
                 self.createIndentationToken(self.INDENT)
             )
 
-        # Indentation decreased: pop and generate DEDENT.
+        # Indentation decreased: pop and generate DEDENT
         elif indentation < current_indentation:
-
             while indentation < current_indentation:
                 self.popIndentation()
-
                 self.queueToken(
                     self.createIndentationToken(self.DEDENT)
                 )
-
                 current_indentation = self.getCurrentIndentation()
 
-            # Reject indentation that does not match an earlier level.
+            # Reject indentation that does not match an earlier level
             if indentation != current_indentation:
                 raise ValueError("Inconsistent indentation")
 
-    # Return queued tokens before requesting another lexer token.
+    # Return queued tokens before requesting another lexer token
     def nextToken(self):
         self.initializeTokenQueue()
         self.initializeIndentationStack()
@@ -319,18 +301,14 @@ class ProjectGrammarLexer(Lexer):
 
         token = super().nextToken()
 
-        # Close any remaining indentation levels at EOF.
+        # Close any remaining indentation levels at EOF
         if token.type == Token.EOF and len(self.indentation_stack) > 1:
-
             while len(self.indentation_stack) > 1:
                 self.popIndentation()
-
                 self.queueToken(
                     self.createIndentationToken(self.DEDENT)
                 )
-
             self.queueToken(token)
-
             return self.pending_tokens.pop(0)
 
         return token
