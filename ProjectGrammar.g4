@@ -5,6 +5,50 @@ antlr4 -Dlanguage=Python3 -visitor -no-listener -o generated ProjectGrammar.g4
 
 grammar ProjectGrammar;
 
+//Indentation tokens
+tokens
+{
+    INDENT,
+    DEDENT
+}
+
+//Helper code to track indentation level via stack
+@lexer::members
+{
+    def initializeIndentationStack(self):
+        if not hasattr(self, "indentation_stack"):
+            self.indentation_stack = [0]
+
+    def pushIndentation(self, indentation):
+        self.initializeIndentationStack()
+        self.indentation_stack.append(indentation)
+
+    def popIndentation(self):
+        self.initializeIndentationStack()
+        if len(self.indentation_stack) > 1:
+            return self.indentation_stack.pop()
+
+    def getCurrentIndentation(self):
+        self.initializeIndentationStack()
+        return self.indentation_stack[-1]
+
+    def initializeTokenQueue(self):
+        if not hasattr(self, "pending_tokens"):
+            self.pending_tokens = []
+
+    def queueToken(self, token):
+        self.initializeTokenQueue()
+        self.pending_tokens.append(token)
+
+    def nextToken(self):
+        self.initializeTokenQueue()
+
+        if self.pending_tokens:
+            return self.pending_tokens.pop(0)
+
+        return super().nextToken()
+}
+
 //Entry point and general structure
 program:
     NEWLINE* (statement NEWLINE+)* statement? NEWLINE* EOF;
@@ -12,7 +56,8 @@ program:
 //Types of statements
 statement:
     assignment
-    | conditionalStatement;
+    | conditionalStatement
+    | loopStatement;
 
 //Assignment operation structure
 assignment:
@@ -32,9 +77,24 @@ conditionalStatement:
     (ELIF expression COLON codeBlock?)*
     (ELSE COLON codeBlock?)?;
 
+loopStatement:
+    whileStatement
+    | forStatement;
+
+//While structure
+whileStatement:
+    WHILE expression COLON codeBlock;
+
+//For structure
+forStatement:
+    FOR IDENTIFIER IN expression COLON codeBlock;
+
 codeBlock:
     NEWLINE statement (NEWLINE statement)* NEWLINE
     | statement;
+
+functionCall:
+    IDENTIFIER '(' (expression (',' expression)*)? ')';
 
 //Expressions (or* -> and* -> not* -> comparison* -> addition/subtraction* -> multiplication/division* -> "()"*)
 expression:
@@ -68,6 +128,7 @@ primaryExpression:
     | BOOL
     | negative
     | array
+    | functionCall
     | '(' expression ')';
 
 negative:
@@ -91,6 +152,16 @@ ELIF:
 
 ELSE:
     'else';
+
+//Looping keywords
+WHILE:
+    'while';
+
+FOR:
+    'for';
+
+IN:
+    'in';
 
 //Logical operators
 AND:
@@ -140,6 +211,12 @@ WHITESPACE:
 
 NEWLINE:
     '\r'? '\n';
+
+IN_LINE_COMMENT:
+    '#' ~[\r\n]* -> skip;
+
+MULTILINE_COMMENT:
+    ['][']['] .*? ['][']['] -> skip;
 
 //Arithmetic operators
 ADD:

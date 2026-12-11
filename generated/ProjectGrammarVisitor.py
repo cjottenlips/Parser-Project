@@ -34,8 +34,28 @@ class ProjectGrammarVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by ProjectGrammarParser#loopStatement.
+    def visitLoopStatement(self, ctx:ProjectGrammarParser.LoopStatementContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#whileStatement.
+    def visitWhileStatement(self, ctx:ProjectGrammarParser.WhileStatementContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#forStatement.
+    def visitForStatement(self, ctx:ProjectGrammarParser.ForStatementContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by ProjectGrammarParser#codeBlock.
     def visitCodeBlock(self, ctx:ProjectGrammarParser.CodeBlockContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by ProjectGrammarParser#functionCall.
+    def visitFunctionCall(self, ctx:ProjectGrammarParser.FunctionCallContext):
         return self.visitChildren(ctx)
 
 
